@@ -29,13 +29,18 @@ class RPN_REGR_Loss(nn.Module):
             regr = target[0, :, 1:3]
             # apply regression to positive sample
             regr_keep = (cls == 1).nonzero()[:, 0]
-            regr_true = regr[regr_keep]
-            regr_pred = input[0][regr_keep]
-            diff = torch.abs(regr_true - regr_pred)
-            less_one = (diff<1.0/self.sigma).float()
-            loss = less_one * 0.5 * diff ** 2 * self.sigma + torch.abs(1- less_one) * (diff - 0.5/self.sigma)
-            loss = torch.sum(loss, 1)
-            loss = torch.mean(loss) if loss.numel() > 0 else torch.tensor(0.0)
+
+            if len(regr_keep) > 0:
+                regr_true = regr[regr_keep]
+                regr_pred = input[0][regr_keep]
+                diff = torch.abs(regr_true - regr_pred)
+                less_one = (diff < 1.0 / self.sigma).float()
+                loss = less_one * 0.5 * diff ** 2 * self.sigma + torch.abs(1 - less_one) * (diff - 0.5 / self.sigma)
+                loss = torch.sum(loss, 1)
+                loss = torch.mean(loss) if loss.numel() > 0 else torch.tensor(0.0)
+            else:
+                loss = torch.tensor(0.0)
+
         except Exception as e:
             print('RPN_REGR_Loss Exception:', e)
             # print(input, target)

@@ -102,8 +102,8 @@ def cal_overlaps(boxes1, boxes2):
     boxes2 [Msample,x1,y1,x2,y2]  grouth-box
 
     """
-    area1 = (boxes1[:, 0] - boxes1[:, 2]) * (boxes1[:, 1] - boxes1[:, 3])
-    area2 = (boxes2[:, 0] - boxes2[:, 2]) * (boxes2[:, 1] - boxes2[:, 3])
+    area1 = (boxes1[:, 2] - boxes1[:, 0]) * (boxes1[:, 3] - boxes1[:, 1])
+    area2 = (boxes2[:, 2] - boxes2[:, 0]) * (boxes2[:, 3] - boxes2[:, 1])
 
     overlaps = np.zeros((boxes1.shape[0], boxes2.shape[0]))
 
@@ -139,8 +139,12 @@ def bbox_transfor_inv(anchor, regr):
     Cya = (anchor[:, 1] + anchor[:, 3]) * 0.5
     ha = anchor[:, 3] - anchor[:, 1] + 1
 
-    Vcx = regr[0, :, 0]
-    Vhx = regr[0, :, 1]
+    if len(regr.shape) == 3:
+        Vcx = regr[0, :, 0]
+        Vhx = regr[0, :, 1]
+    else:
+        Vcx = regr[:, 0]
+        Vhx = regr[:, 1]
 
     Cyx = Vcx * ha + Cya
     hx = np.exp(Vhx) * ha
